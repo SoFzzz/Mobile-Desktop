@@ -1,40 +1,70 @@
-// Seat map data — a typical narrow-body aircraft (e.g. Boeing 737)
-// Sections: FRONT (rows 1-10), MIDDLE (rows 11-20), BACK (rows 21-30)
+// Seat map data — A320neo narrow-body aircraft
+// 3 Sections: Business (rows 1-8), Premium (rows 9-20), Economy (rows 21-30)
 
 export const SECTIONS = [
-  { id: 'front', label: 'Front', rows: [1, 10], color: '#f59e0b' },
-  { id: 'middle', label: 'Middle', rows: [11, 20], color: '#3b82f6' },
-  { id: 'back', label: 'Back', rows: [21, 30], color: '#8b5cf6' },
+  {
+    id: 1,
+    label: 'Business Class',
+    shortLabel: 'Business',
+    rows: [1, 8],
+    pricePerSeat: 480,
+    color: '#c8e64a', // lime accent
+  },
+  {
+    id: 2,
+    label: 'Premium Economy',
+    shortLabel: 'Premium',
+    rows: [9, 20],
+    pricePerSeat: 260,
+    color: '#6c63ff', // purple/blue
+  },
+  {
+    id: 3,
+    label: 'Economy',
+    shortLabel: 'Economy',
+    rows: [21, 30],
+    pricePerSeat: 120,
+    color: '#6c63ff',
+  },
 ];
 
 export const COLUMNS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-// Status: 'available' | 'occupied' | 'premium'
+// Status: 'available' | 'occupied'
 const generateSeats = () => {
   const seats = [];
   const occupiedSet = new Set();
 
-  // Pre-generate ~30% random occupied seats
+  // Deterministic pseudo-random using a seed so layout is stable across renders
+  const seededRandom = (seed) => {
+    const x = Math.sin(seed) * 10000;
+    return x - Math.floor(x);
+  };
+
+  let seed = 42;
   for (let r = 1; r <= 30; r++) {
     for (const col of COLUMNS) {
-      if (Math.random() < 0.3) {
+      seed++;
+      if (seededRandom(seed) < 0.3) {
         occupiedSet.add(`${r}${col}`);
       }
     }
   }
 
   for (let row = 1; row <= 30; row++) {
+    const section = SECTIONS.find((s) => row >= s.rows[0] && row <= s.rows[1]);
+
     for (const col of COLUMNS) {
       const id = `${row}${col}`;
       const isOccupied = occupiedSet.has(id);
-      const isPremium = row <= 4;
 
       seats.push({
         id,
         row,
         col,
-        status: isOccupied ? 'occupied' : isPremium ? 'premium' : 'available',
-        price: isPremium ? 45 : row <= 10 ? 25 : row <= 20 ? 15 : 10,
+        sectionId: section.id,
+        status: isOccupied ? 'occupied' : 'available',
+        price: section.pricePerSeat,
       });
     }
   }
@@ -42,11 +72,15 @@ const generateSeats = () => {
   return seats;
 };
 
-// Generate once and freeze — no backend needed
+// Generate once with deterministic seed — stable across re-renders
 export const SEAT_DATA = generateSeats();
 
-export const getSectionForRow = (row) => {
-  return SECTIONS.find((s) => row >= s.rows[0] && row <= s.rows[1]);
-};
+export const getSectionById = (id) => SECTIONS.find((s) => s.id === id);
+
+export const getSectionForRow = (row) =>
+  SECTIONS.find((s) => row >= s.rows[0] && row <= s.rows[1]);
+
+export const getAvailableCount = (sectionId) =>
+  SEAT_DATA.filter((s) => s.sectionId === sectionId && s.status === 'available').length;
 
 export const TOTAL_ROWS = 30;

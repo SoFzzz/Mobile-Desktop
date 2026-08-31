@@ -1,30 +1,82 @@
 @import "tailwindcss";
 
-/* Custom seat pulse animation */
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --color-lime-accent: #c8e64a;
+  --color-lime-accent-hover: #d4f050;
+}
+
+/* ── Seat 3D gradient styles ── */
+.seat-3d {
+  background: linear-gradient(180deg, #e8e8ed 0%, #d1d1d8 60%, #bbbbc4 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.08),
+    0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.seat-3d-occupied {
+  background: linear-gradient(180deg, #c8c8d0 0%, #a8a8b4 60%, #9898a4 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.3),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.1),
+    0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.seat-3d-selected {
+  background: linear-gradient(180deg, #d4f050 0%, #c8e64a 50%, #a8c830 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.1),
+    0 2px 8px rgba(200, 230, 74, 0.4);
+}
+
+.seat-3d-selected-blue {
+  background: linear-gradient(180deg, #8b8bf5 0%, #6c63ff 50%, #5a52e0 100%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.4),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.15),
+    0 2px 8px rgba(108, 99, 255, 0.4);
+}
+
+/* ── Pulse animation for selected seats ── */
 @keyframes seat-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5); }
-  50% { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(200, 230, 74, 0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(200, 230, 74, 0); }
 }
 
-@keyframes glow {
-  0%, 100% { filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.4)); }
-  50% { filter: drop-shadow(0 0 14px rgba(59, 130, 246, 0.8)); }
+@keyframes seat-pulse-blue {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(108, 99, 255, 0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(108, 99, 255, 0); }
 }
 
-.seat-selected {
+.seat-selected-pulse {
   animation: seat-pulse 2s ease-in-out infinite;
 }
 
-.airplane-glow {
-  animation: glow 3s ease-in-out infinite;
+.seat-selected-pulse-blue {
+  animation: seat-pulse-blue 2s ease-in-out infinite;
 }
 
-/* Smooth scrollbar */
+/* ── Airplane subtle animation ── */
+@keyframes airplane-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.airplane-float {
+  animation: airplane-float 4s ease-in-out infinite;
+}
+
+/* ── Custom scrollbar (light theme) ── */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #475569; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
 
-/* No scrollbar for seat map on mobile */
+/* ── Hide scrollbar utility ── */
 .hide-scrollbar::-webkit-scrollbar { display: none; }
 .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── Smooth transitions on all interactive elements ── */
+* { -webkit-tap-highlight-color: transparent; }
