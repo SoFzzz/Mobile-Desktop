@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* Custom seat pulse animation */
+@keyframes seat-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
+}
+
+@keyframes glow {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.4)); }
+  50% { filter: drop-shadow(0 0 14px rgba(59, 130, 246, 0.8)); }
+}
+
+.seat-selected {
+  animation: seat-pulse 2s ease-in-out infinite;
+}
+
+.airplane-glow {
+  animation: glow 3s ease-in-out infinite;
+}
+
+/* Smooth scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+/* No scrollbar for seat map on mobile */
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
