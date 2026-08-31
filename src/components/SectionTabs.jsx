@@ -1,40 +1,36 @@
 import { motion } from 'framer-motion';
 
-const SECTIONS = [1, 2, 3];
+const TABS = [1, 2, 3];
 
 export default function SectionTabs({ activeSection = 1, onSectionChange }) {
   return (
-    <div className="flex items-center justify-between w-full">
+    <div className="flex items-center gap-4">
       <span className="hidden lg:block text-xs text-gray-400 uppercase tracking-widest font-semibold">
-        SECTIONS
+        Sections
       </span>
 
       <div className="flex items-center bg-gray-100 p-1 rounded-full">
-        {SECTIONS.map((section) => {
-          const isActive = activeSection === section;
-
+        {TABS.map((tab) => {
+          const isActive = activeSection === tab;
           return (
-            <button
-              key={section}
+            <motion.button
+              key={tab}
               type="button"
-              onClick={() => onSectionChange?.(section)}
-              className="relative px-6 py-2 text-sm font-semibold rounded-full focus:outline-none transition-colors duration-200 select-none"
+              onClick={() => onSectionChange?.(tab)}
+              className={`
+                relative px-7 py-2 text-sm font-semibold rounded-full
+                transition-all duration-300 ease-out select-none
+                focus:outline-none
+                ${isActive
+                  ? 'bg-gray-900 text-white shadow-md'
+                  : 'bg-transparent text-gray-500 hover:text-gray-800'
+                }
+              `}
+              whileTap={{ scale: 0.95 }}
+              layout
             >
-              {isActive && (
-                <motion.div
-                  layoutId="section-pill"
-                  className="absolute inset-0 bg-gray-900 rounded-full"
-                  transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                />
-              )}
-              <span
-                className={`relative z-10 transition-colors duration-200 ${
-                  isActive ? 'text-white' : 'text-gray-500 hover:text-gray-900'
-                }`}
-              >
-                {section}
-              </span>
-            </button>
+              {tab}
+            </motion.button>
           );
         })}
       </div>

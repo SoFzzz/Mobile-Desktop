@@ -2,9 +2,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { SECTIONS } from '../data/seats';
 
 const SECTION_POSITIONS = {
-  1: { x: '6%',  w: '26%' },
-  2: { x: '34%', w: '30%' },
-  3: { x: '66%', w: '26%' },
+  1: { x: '10%', w: '22%' },
+  2: { x: '35%', w: '28%' },
+  3: { x: '65%', w: '24%' },
 };
 
 export default function AirplaneIndicator({ activeSection }) {
@@ -13,169 +13,335 @@ export default function AirplaneIndicator({ activeSection }) {
 
   return (
     <div className="w-full">
-      <div className="relative bg-gray-100 rounded-2xl py-6 sm:py-8 lg:py-10 px-6 overflow-hidden">
-        <div className="relative mx-auto max-w-md sm:max-w-lg lg:max-w-2xl airplane-float">
+      <div className="relative bg-gray-100 rounded-2xl py-6 sm:py-8 lg:py-10 px-4 sm:px-6 overflow-hidden">
+        {/* Left-side icon buttons */}
+        <div className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-10">
+          {/* Diamond / overview button */}
+          <button className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-500 hover:text-gray-800 hover:shadow-md transition-all duration-200">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <rect x="8" y="1" width="9.9" height="9.9" rx="1" transform="rotate(45 8 1)" />
+            </svg>
+          </button>
+          {/* Cabin / 3D view button */}
+          <button className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-700 hover:text-gray-900 hover:shadow-md transition-all duration-200">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M3,12 C3,12 4,7 8,7 C12,7 13,12 13,12 Z" />
+              <circle cx="8" cy="5" r="2.5" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Airplane SVG */}
+        <div className="relative mx-auto max-w-xs sm:max-w-md lg:max-w-2xl pl-8 sm:pl-10 airplane-float">
           <svg
-            viewBox="0 0 480 120"
-            className="w-full"
+            viewBox="0 0 820 120"
+            fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            preserveAspectRatio="xMidYMid meet"
+            className="w-full h-auto"
           >
             <defs>
-              <linearGradient id="fuse" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#d4d4dc" />
-                <stop offset="40%" stopColor="#c0c0ca" />
-                <stop offset="100%" stopColor="#a8a8b5" />
+              {/* Fuselage gradient */}
+              <linearGradient id="fuselageGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F8F8FA" />
+                <stop offset="35%" stopColor="#F2F2F5" />
+                <stop offset="58%" stopColor="#ECECF1" />
+                <stop offset="100%" stopColor="#DCDCE5" />
               </linearGradient>
-              <linearGradient id="fuseTop" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#e8e8ee" />
-                <stop offset="100%" stopColor="#d4d4dc" />
+
+              {/* Wing gradient */}
+              <linearGradient id="wingGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#F7F7F9" />
+                <stop offset="50%" stopColor="#E7E7EC" />
+                <stop offset="100%" stopColor="#D2D2DC" />
               </linearGradient>
-              <linearGradient id="wingFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#c8c8d2" />
-                <stop offset="100%" stopColor="#a8a8b5" />
+
+              {/* Tail gradient */}
+              <linearGradient id="tailGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F0F0F4" />
+                <stop offset="100%" stopColor="#D7D7E1" />
               </linearGradient>
-              <linearGradient id="tailFill" x1="0" y1="1" x2="0" y2="0">
-                <stop offset="0%" stopColor="#c0c0ca" />
-                <stop offset="100%" stopColor="#d8d8e0" />
+
+              {/* Body highlight gradient */}
+              <linearGradient id="highlightGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+                <stop offset="35%" stopColor="#FFFFFF" stopOpacity="0.48" />
+                <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
               </linearGradient>
+
+              {/* Shadow filter */}
+              <filter id="softShadow" x="-20%" y="-100%" width="140%" height="300%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feColorMatrix
+                  in="blur"
+                  type="matrix"
+                  values="
+                    0 0 0 0 0.65
+                    0 0 0 0 0.65
+                    0 0 0 0 0.72
+                    0 0 0 0.16 0
+                  "
+                />
+              </filter>
+
+              {/* Fuselage clip path */}
+              <clipPath id="fuselageClip">
+                <path
+                  d="
+                    M 58 44
+                    C 36 44 20 49 13 55
+                    C 8 59 8 62 13 66
+                    C 20 72 36 76 58 76
+                    L 718 76
+                    C 737 76 750 72 759 66
+                    L 772 60
+                    L 759 54
+                    C 750 48 737 44 718 44
+                    Z
+                  "
+                />
+              </clipPath>
             </defs>
 
-            {/* ── Ground shadow ── */}
-            <ellipse cx="235" cy="112" rx="180" ry="5" fill="#c0c0c8" opacity="0.25" />
-
-            {/* ══════════════════════════════════════ */}
-            {/* ── TAIL FIN (vertical) ──             */}
-            {/* ══════════════════════════════════════ */}
-            <path
-              d="M408,55 L425,12 C427,8 432,8 433,12 L430,20 L418,52"
-              fill="url(#tailFill)"
-              stroke="#a0a0ad"
-              strokeWidth="0.8"
+            {/* ═══ AIRPLANE SHADOW ═══ */}
+            <ellipse
+              cx="410"
+              cy="82"
+              rx="320"
+              ry="3.5"
+              fill="#C9C9D3"
+              opacity="0.18"
+              filter="url(#softShadow)"
             />
 
-            {/* ── HORIZONTAL STABILIZERS ── */}
-            {/* Top stabilizer */}
-            <path
-              d="M400,50 L438,40 L440,43 L410,52"
-              fill="url(#wingFill)"
-              stroke="#a8a8b5"
-              strokeWidth="0.5"
-            />
-            {/* Bottom stabilizer */}
-            <path
-              d="M400,68 L438,78 L440,75 L410,66"
-              fill="url(#wingFill)"
-              stroke="#a8a8b5"
-              strokeWidth="0.5"
-            />
+            {/* ═══ MAIN WINGS ═══ */}
 
-            {/* ══════════════════════════════════════ */}
-            {/* ── WINGS ──                           */}
-            {/* ══════════════════════════════════════ */}
             {/* Top wing */}
             <path
-              d="M155,48 L115,10 L108,10 L106,14 L145,50"
-              fill="url(#wingFill)"
-              stroke="#a0a0ad"
-              strokeWidth="0.7"
+              className="wing wing-top"
+              d="
+                M 315 47
+                C 280 40 230 28 177 10
+                C 169 7 164 7 160 9
+                C 157 11 159 14 164 17
+                L 232 48
+                C 251 49 282 49 315 47
+                Z
+              "
+              fill="url(#wingGradient)"
+              opacity="0.92"
             />
+
             {/* Bottom wing */}
             <path
-              d="M155,70 L115,108 L108,108 L106,104 L145,68"
-              fill="url(#wingFill)"
-              stroke="#a0a0ad"
-              strokeWidth="0.7"
+              className="wing wing-bottom"
+              d="
+                M 315 73
+                C 280 80 230 92 177 110
+                C 169 113 164 113 160 111
+                C 157 109 159 106 164 103
+                L 232 72
+                C 251 71 282 71 315 73
+                Z
+              "
+              fill="url(#wingGradient)"
+              opacity="0.82"
             />
 
-            {/* ── ENGINE NACELLES ── */}
-            {/* Top engine */}
-            <rect x="118" y="18" width="28" height="11" rx="5.5" fill="#b0b0bc" stroke="#9898a5" strokeWidth="0.6" />
-            <rect x="115" y="21" width="5" height="5" rx="2.5" fill="#9898a5" />
-            {/* Bottom engine */}
-            <rect x="118" y="89" width="28" height="11" rx="5.5" fill="#b0b0bc" stroke="#9898a5" strokeWidth="0.6" />
-            <rect x="115" y="92" width="5" height="5" rx="2.5" fill="#9898a5" />
+            {/* ═══ SUBTLE WING REFLECTIONS ═══ */}
 
-            {/* ══════════════════════════════════════ */}
-            {/* ── FUSELAGE (main body) ──            */}
-            {/* ══════════════════════════════════════ */}
-            {/* Upper half of fuselage */}
             <path
-              d="M42,48 C32,48 24,52 22,58 L420,58 C425,58 428,55 428,52 L428,48 Z"
-              fill="url(#fuseTop)"
-              stroke="#b8b8c5"
-              strokeWidth="0.5"
-            />
-            {/* Lower half of fuselage */}
-            <path
-              d="M22,58 C20,60 20,62 22,64 C28,70 36,70 42,70 L420,70 C425,70 428,67 428,64 L428,58 Z"
-              fill="url(#fuse)"
-              stroke="#a8a8b5"
-              strokeWidth="0.5"
+              d="
+                M 300 46
+                C 263 38 225 28 182 14
+                C 176 12 171 11 168 12
+                L 232 46
+                C 251 47 275 48 300 46
+                Z
+              "
+              fill="#FFFFFF"
+              opacity="0.28"
             />
 
-            {/* Fuselage highlight stripe */}
-            <rect x="42" y="48" width="386" height="3" rx="1.5" fill="white" opacity="0.35" />
-            
-            {/* Color stripe along middle */}
-            <line x1="42" y1="58" x2="420" y2="58" stroke="#e0e0e6" strokeWidth="0.8" />
-
-            {/* ── NOSE / COCKPIT ── */}
             <path
-              d="M42,48 C32,48 24,52 22,58 C20,60 20,62 22,64 C28,70 36,70 42,70"
-              fill="#c8c8d2"
-              stroke="#a8a8b5"
-              strokeWidth="0.6"
-            />
-            {/* Cockpit windshield */}
-            <path
-              d="M30,53 C28,54 26,56 25,58"
-              stroke="#505068"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              d="M34,52 C31,53 28,55 27,57"
-              stroke="#505068"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              fill="none"
-              opacity="0.7"
+              d="
+                M 300 74
+                C 263 82 225 92 182 106
+                C 176 108 171 109 168 108
+                L 232 74
+                C 251 73 275 72 300 74
+                Z
+              "
+              fill="#FFFFFF"
+              opacity="0.12"
             />
 
-            {/* ── TAIL CONE ── */}
+            {/* ═══ REAR STABILIZERS ═══ */}
+
+            {/* Top stabilizer */}
             <path
-              d="M420,48 L435,55 C437,57 437,61 435,63 L420,70"
-              fill="#c0c0ca"
-              stroke="#a8a8b5"
-              strokeWidth="0.4"
+              d="
+                M 665 47
+                C 684 40 704 30 721 21
+                C 727 18 732 16 735 18
+                C 737 19 735 23 732 26
+                L 713 45
+                C 700 49 683 50 665 50
+                Z
+              "
+              fill="url(#tailGradient)"
+              opacity="0.88"
             />
 
-            {/* ── PASSENGER WINDOWS ── */}
-            {Array.from({ length: 32 }).map((_, i) => (
-              <circle
-                key={i}
-                cx={50 + i * 11.5}
-                cy={53}
-                r="1.5"
-                fill="#9898a8"
-                opacity="0.5"
+            {/* Bottom stabilizer */}
+            <path
+              d="
+                M 665 73
+                C 684 80 704 90 721 99
+                C 727 102 732 104 735 102
+                C 737 101 735 97 732 94
+                L 713 75
+                C 700 71 683 70 665 70
+                Z
+              "
+              fill="url(#tailGradient)"
+              opacity="0.78"
+            />
+
+            {/* ═══ VERTICAL TAIL FIN ═══ */}
+            <path
+              d="
+                M 680 45
+                L 704 19
+                C 708 14 713 11 719 11
+                C 723 11 726 13 728 14
+                L 719 42
+                C 708 47 695 49 682 49
+                Z
+              "
+              fill="url(#tailGradient)"
+              opacity="0.92"
+            />
+
+            {/* ═══ MAIN FUSELAGE ═══ */}
+            <g filter="url(#softShadow)">
+              <path
+                d="
+                  M 58 44
+                  C 36 44 20 49 13 55
+                  C 8 59 8 62 13 66
+                  C 20 72 36 76 58 76
+                  L 718 76
+                  C 737 76 750 72 759 66
+                  L 772 60
+                  L 759 54
+                  C 750 48 737 44 718 44
+                  Z
+                "
+                fill="url(#fuselageGradient)"
               />
-            ))}
 
-            {/* ── DOOR MARKS ── */}
-            <line x1="70"  y1="49" x2="70"  y2="69" stroke="#b0b0bc" strokeWidth="0.4" opacity="0.4" />
-            <line x1="200" y1="49" x2="200" y2="69" stroke="#b0b0bc" strokeWidth="0.4" opacity="0.4" />
-            <line x1="330" y1="49" x2="330" y2="69" stroke="#b0b0bc" strokeWidth="0.4" opacity="0.4" />
+              {/* Upper highlight */}
+              <path
+                d="
+                  M 58 44
+                  C 36 44 20 49 13 55
+                  C 25 50 41 48 61 48
+                  L 718 48
+                  C 736 48 748 51 759 56
+                  L 761 55
+                  C 751 48 737 44 718 44
+                  Z
+                "
+                fill="#FFFFFF"
+                opacity="0.46"
+              />
+
+              {/* Center highlight */}
+              <path
+                d="
+                  M 59 54
+                  L 719 54
+                  C 737 54 749 56 760 60
+                  C 748 57 735 56 718 56
+                  L 59 56
+                  C 40 56 25 58 15 61
+                  C 26 57 41 54 59 54
+                  Z
+                "
+                fill="#FFFFFF"
+                opacity="0.32"
+              />
+
+              {/* Lower area */}
+              <path
+                d="
+                  M 14 65
+                  C 25 70 41 72 61 72
+                  L 718 72
+                  C 735 72 748 69 758 65
+                  C 749 72 737 76 718 76
+                  L 58 76
+                  C 36 76 20 72 13 66
+                  Z
+                "
+                fill="#CBCBD5"
+                opacity="0.38"
+              />
+            </g>
+
+            {/* ═══ NOSE ═══ */}
+            <path
+              d="
+                M 58 44
+                C 36 44 20 49 13 55
+                C 8 59 8 62 13 66
+                C 20 72 36 76 58 76
+                C 49 71 44 66 44 60
+                C 44 54 49 49 58 44
+                Z
+              "
+              fill="#DEDEE6"
+              opacity="0.65"
+            />
+
+            {/* ═══ NOSE LIGHT LINE ═══ */}
+            <path
+              d="
+                M 58 48
+                C 39 48 24 52 16 57
+              "
+              stroke="#FFFFFF"
+              strokeWidth="1"
+              strokeLinecap="round"
+              opacity="0.4"
+            />
+
+            {/* ═══ WINDOWS ═══ */}
+            <g opacity="0.8">
+              {Array.from({ length: 43 }).map((_, i) => (
+                <circle
+                  key={i}
+                  cx={68 + i * 14.8}
+                  cy={60}
+                  r="1.45"
+                  fill="#BFC0CA"
+                />
+              ))}
+            </g>
           </svg>
 
           {/* ═══ ANIMATED SECTION MARKER ═══ */}
           <AnimatePresence mode="wait">
             <motion.div
               key={activeSection}
-              className="absolute top-0 h-full pointer-events-none"
-              style={{ left: pos.x, width: pos.w }}
+              className="absolute pointer-events-none"
+              style={{
+                left: pos.x,
+                width: pos.w,
+                top: '5%',
+                height: '90%',
+              }}
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.92 }}
@@ -186,13 +352,15 @@ export default function AirplaneIndicator({ activeSection }) {
                 initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="absolute top-0 sm:top-1 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[8px] sm:text-[10px] font-bold uppercase tracking-wider px-2 sm:px-3 py-0.5 rounded-sm whitespace-nowrap z-10"
+                className="absolute -top-1 sm:top-0 left-1/2 -translate-x-1/2 z-10"
               >
-                {section.shortLabel}
+                <span className="bg-gray-900 text-white text-[7px] sm:text-[9px] lg:text-[11px] font-bold uppercase tracking-[0.15em] px-2 sm:px-3 lg:px-4 py-0.5 sm:py-1 rounded-full whitespace-nowrap">
+                  {section.shortLabel}
+                </span>
               </motion.div>
 
               {/* Selection rectangle */}
-              <div className="w-full h-full rounded-lg border-[1.5px] border-dashed border-gray-600/50" />
+              <div className="w-full h-full rounded-xl border-[1.5px] sm:border-2 border-gray-500/40" />
             </motion.div>
           </AnimatePresence>
         </div>

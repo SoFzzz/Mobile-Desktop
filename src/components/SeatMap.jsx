@@ -1,132 +1,132 @@
-import { useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Seat from './Seat';
 import { COLUMNS, getSectionById, getAvailableCount } from '../data/seats';
 
-export default function SeatMap({ seats, selectedSeats, onSelectSeat, activeSection }) {
-  const scrollRef = useRef(null);
-  const rowRefs = useRef({});
+const TOP_POSITIONS = ['A', 'B', 'C'];
+const BOTTOM_POSITIONS = ['D', 'E', 'F'];
 
+export default function SeatMap({ seats, selectedSeats, onSelectSeat, activeSection }) {
   const section = getSectionById(activeSection);
   const sectionSeats = seats.filter((s) => s.sectionId === activeSection);
   const availableCount = getAvailableCount(activeSection);
 
-  // Get unique row numbers for this section
-  const rowNumbers = [];
+  const colNumbers = [];
   for (let r = section.rows[0]; r <= section.rows[1]; r++) {
-    rowNumbers.push(r);
+    colNumbers.push(r);
   }
 
-  // Group seats by row
-  const rowsData = rowNumbers.map((rowNum) =>
-    sectionSeats.filter((s) => s.row === rowNum)
-  );
+  const getSeat = (position, rowNum) =>
+    sectionSeats.find((s) => s.col === position && s.row === rowNum);
 
-  // Auto-scroll to last selected seat in this section
-  useEffect(() => {
-    if (selectedSeats.length > 0) {
-      const lastSelected = selectedSeats[selectedSeats.length - 1];
-      if (lastSelected.sectionId === activeSection) {
-        const ref = rowRefs.current[lastSelected.row];
-        if (ref) {
-          ref.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }
-    }
-  }, [selectedSeats, activeSection]);
+  // Number of columns for grid template
+  const numCols = colNumbers.length;
 
   return (
-    <div className="w-full">
+    <div className="w-full max-w-full">
       {/* Section info header */}
-      <div className="flex items-baseline justify-between mb-4 px-1">
-        <h3 className="text-sm sm:text-base font-bold text-gray-900">
-          {/* Mobile: short format */}
+      <div className="flex items-baseline justify-between mb-4 gap-2 flex-wrap">
+        <h3 className="text-sm sm:text-base font-bold text-gray-900 min-w-0 truncate">
           <span className="lg:hidden">
             {section.shortLabel} · Sec {section.id}
           </span>
-          {/* Desktop: full format */}
           <span className="hidden lg:inline">
             Section {section.id} ({section.label})
           </span>
         </h3>
-        <p className="text-xs text-gray-400 italic">
-          {availableCount} libres · ${section.pricePerSeat} / asiento
+        <p className="text-[10px] sm:text-xs text-gray-400 italic">
+          {availableCount} libres · ${section.pricePerSeat}
         </p>
       </div>
 
-      {/* Column headers */}
-      <div className="flex items-center justify-center gap-[6px] sm:gap-2 mb-2">
-        {COLUMNS.slice(0, 3).map((col) => (
-          <div
-            key={col}
-            className="w-[38px] sm:w-[42px] text-center text-xs font-semibold text-gray-400"
-          >
-            {col}
-          </div>
-        ))}
-        {/* Aisle spacer with row number header */}
-        <div className="w-7 sm:w-9" />
-        {COLUMNS.slice(3).map((col) => (
-          <div
-            key={col}
-            className="w-[38px] sm:w-[42px] text-center text-xs font-semibold text-gray-400"
-          >
-            {col}
-          </div>
-        ))}
-      </div>
-
-      {/* Seat rows */}
-      <div ref={scrollRef} className="space-y-[6px] sm:space-y-2">
-        {rowsData.map((rowSeats, idx) => {
-          const rowNum = rowNumbers[idx];
-          const leftSeats = rowSeats.filter((s) =>
-            ['A', 'B', 'C'].includes(s.col)
-          );
-          const rightSeats = rowSeats.filter((s) =>
-            ['D', 'E', 'F'].includes(s.col)
-          );
-
-          return (
-            <motion.div
-              key={rowNum}
-              ref={(el) => (rowRefs.current[rowNum] = el)}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.03, duration: 0.25 }}
-              className="flex items-center justify-center gap-[6px] sm:gap-2"
+      {/* Seat grid — responsive CSS grid */}
+      <div className="w-full">
+        {/* Column numbers header */}
+        <div
+          className="grid gap-1 sm:gap-1.5 mb-1.5 sm:mb-2"
+          style={{
+            gridTemplateColumns: `28px repeat(${numCols}, 1fr)`,
+          }}
+        >
+          {/* Empty cell for row label column */}
+          <div />
+          {colNumbers.map((num) => (
+            <div
+              key={num}
+              className="text-center text-[10px] sm:text-xs font-medium text-gray-400"
             >
-              {/* Left seats (A, B, C) */}
-              {leftSeats.map((seat) => (
+              {num}
+            </div>
+          ))}
+        </div>
+
+        {/* Top group: rows A, B, C */}
+        {TOP_POSITIONS.map((pos, posIdx) => (
+          <motion.div
+            key={pos}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: posIdx * 0.05, duration: 0.25 }}
+            className="grid gap-1 sm:gap-1.5 mb-1 sm:mb-1.5"
+            style={{
+              gridTemplateColumns: `28px repeat(${numCols}, 1fr)`,
+            }}
+          >
+            {/* Row label */}
+            <div className="flex items-center justify-end pr-1 text-[10px] sm:text-xs font-semibold text-gray-400">
+              {pos}
+            </div>
+
+            {/* Seats */}
+            {colNumbers.map((rowNum) => {
+              const seat = getSeat(pos, rowNum);
+              if (!seat) return <div key={rowNum} />;
+              return (
                 <Seat
                   key={seat.id}
                   seat={seat}
                   isSelected={selectedSeats.some((s) => s.id === seat.id)}
                   onSelect={onSelectSeat}
-                  sectionColor={section.color}
                 />
-              ))}
+              );
+            })}
+          </motion.div>
+        ))}
 
-              {/* Aisle with row number */}
-              <div className="w-7 sm:w-9 flex items-center justify-center">
-                <span className="text-[10px] sm:text-xs text-gray-400 font-mono">
-                  {rowNum}
-                </span>
-              </div>
+        {/* Aisle gap */}
+        <div className="h-2 sm:h-3" />
 
-              {/* Right seats (D, E, F) */}
-              {rightSeats.map((seat) => (
+        {/* Bottom group: rows D, E, F */}
+        {BOTTOM_POSITIONS.map((pos, posIdx) => (
+          <motion.div
+            key={pos}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: (posIdx + 3) * 0.05, duration: 0.25 }}
+            className="grid gap-1 sm:gap-1.5 mb-1 sm:mb-1.5"
+            style={{
+              gridTemplateColumns: `28px repeat(${numCols}, 1fr)`,
+            }}
+          >
+            {/* Row label */}
+            <div className="flex items-center justify-end pr-1 text-[10px] sm:text-xs font-semibold text-gray-400">
+              {pos}
+            </div>
+
+            {/* Seats */}
+            {colNumbers.map((rowNum) => {
+              const seat = getSeat(pos, rowNum);
+              if (!seat) return <div key={rowNum} />;
+              return (
                 <Seat
                   key={seat.id}
                   seat={seat}
                   isSelected={selectedSeats.some((s) => s.id === seat.id)}
                   onSelect={onSelectSeat}
-                  sectionColor={section.color}
                 />
-              ))}
-            </motion.div>
-          );
-        })}
+              );
+            })}
+          </motion.div>
+        ))}
       </div>
     </div>
   );

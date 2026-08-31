@@ -20,9 +20,11 @@ export default function App() {
     setSelectedSeats((prev) => {
       const exists = prev.find((s) => s.id === seat.id);
       if (exists) {
+        // Deselect — toggle off
         return prev.filter((s) => s.id !== seat.id);
       }
       if (prev.length >= MAX_SEATS) {
+        // Replace oldest
         return [...prev.slice(1), seat];
       }
       return [...prev, seat];
@@ -34,30 +36,30 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white overflow-x-hidden">
       {/* ═══════════════════════════════════════════ */}
-      {/* ── MOBILE LAYOUT (< lg) ── */}
+      {/* ── MOBILE LAYOUT (< lg) ──                 */}
       {/* ═══════════════════════════════════════════ */}
-      <div className="lg:hidden flex flex-col min-h-screen pb-28">
+      <div className="lg:hidden flex flex-col min-h-screen pb-24">
         {/* Header */}
         <div className="px-4 pt-4 pb-3">
           <FlightHeader />
         </div>
 
         {/* Airplane indicator */}
-        <div className="px-4 mb-3">
+        <div className="px-4 mb-4">
           <AirplaneIndicator activeSection={activeSection} />
         </div>
 
         {/* Section tabs (centered) */}
-        <div className="px-4 mb-4 flex justify-center">
+        <div className="px-4 mb-5 flex justify-center">
           <SectionTabs
             activeSection={activeSection}
             onSectionChange={setActiveSection}
           />
         </div>
 
-        {/* Seat map (scrollable) */}
+        {/* Seat map (scrollable, left-aligned) */}
         <div className="flex-1 px-4 overflow-y-auto hide-scrollbar">
           <AnimatePresence mode="wait">
             <SeatMap
@@ -78,9 +80,9 @@ export default function App() {
       </div>
 
       {/* ═══════════════════════════════════════════ */}
-      {/* ── DESKTOP LAYOUT (≥ lg) ── */}
+      {/* ── DESKTOP LAYOUT (≥ lg) ──                */}
       {/* ═══════════════════════════════════════════ */}
-      <div className="hidden lg:block min-h-screen pb-24">
+      <div className="hidden lg:block min-h-screen pb-28">
         <div className="max-w-6xl mx-auto px-8 py-6">
           {/* Header */}
           <FlightHeader />
@@ -90,8 +92,8 @@ export default function App() {
             <AirplaneIndicator activeSection={activeSection} />
           </div>
 
-          {/* Section tabs + Legend row */}
-          <div className="mt-5 flex items-center justify-between">
+          {/* Section tabs (LEFT) + Legend (RIGHT) — with spacing */}
+          <div className="mt-6 flex items-center justify-between">
             <SectionTabs
               activeSection={activeSection}
               onSectionChange={setActiveSection}
@@ -99,15 +101,15 @@ export default function App() {
             <SeatLegend />
           </div>
 
-          {/* Two-column: Promo card + Seat map */}
-          <div className="mt-6 flex gap-6">
-            {/* Left: Promo card */}
-            <div className="w-52 flex-shrink-0">
+          {/* Two-column layout: PromoCard (left) + Seat grid (right) */}
+          <div className="mt-6 flex gap-6 items-start">
+            {/* Left: Promo card — wider and taller */}
+            <div className="w-56 xl:w-60 flex-shrink-0">
               <PromoCard />
             </div>
 
-            {/* Right: Seat grid */}
-            <div className="flex-1 bg-gray-50/50 rounded-2xl p-6">
+            {/* Right: Seat grid — LEFT aligned, in a light container */}
+            <div className="flex-1 bg-gray-50/80 rounded-2xl p-6">
               <AnimatePresence mode="wait">
                 <SeatMap
                   key={activeSection}

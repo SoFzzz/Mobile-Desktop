@@ -1,15 +1,14 @@
 import { motion } from 'framer-motion';
 
-export default function Seat({ seat, isSelected, onSelect, sectionColor }) {
+export default function Seat({ seat, isSelected, onSelect }) {
   const isSelectable = seat.status !== 'occupied';
-  const isBlueSection = sectionColor === '#6c63ff';
 
   const getClassName = () => {
     const base =
-      'relative rounded-lg text-xs font-semibold transition-colors duration-150 focus:outline-none w-[38px] h-[32px] sm:w-[42px] sm:h-[36px]';
+      'relative rounded-md sm:rounded-lg text-xs font-semibold transition-colors duration-150 focus:outline-none aspect-[4/3] w-full';
 
     if (isSelected) {
-      return `${base} ${isBlueSection ? 'seat-3d-selected-blue seat-selected-pulse-blue' : 'seat-3d-selected seat-selected-pulse'} text-white cursor-pointer`;
+      return `${base} seat-3d-selected seat-selected-pulse text-white cursor-pointer`;
     }
 
     if (seat.status === 'occupied') {
@@ -35,12 +34,11 @@ export default function Seat({ seat, isSelected, onSelect, sectionColor }) {
       transition={{ type: 'spring', stiffness: 400, damping: 17 }}
       aria-label={`Seat ${seat.id} — ${isSelected ? 'selected' : seat.status}`}
     >
-      {/* Seat number for selected state */}
       {isSelected && (
         <motion.span
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="relative z-10 text-[11px] font-bold"
+          className="relative z-10 text-[10px] sm:text-[11px] font-bold text-white"
         >
           {seat.row}
         </motion.span>
