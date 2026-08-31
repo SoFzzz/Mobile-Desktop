@@ -42,23 +42,23 @@ export default function AirplaneIndicator({ activeSection }) {
             <defs>
               {/* Fuselage gradient */}
               <linearGradient id="fuselageGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#F8F8FA" />
-                <stop offset="35%" stopColor="#F2F2F5" />
-                <stop offset="58%" stopColor="#ECECF1" />
-                <stop offset="100%" stopColor="#DCDCE5" />
+                <stop offset="0%" stopColor="#E8E8ED" />
+                <stop offset="35%" stopColor="#E0E0E6" />
+                <stop offset="58%" stopColor="#D6D6DE" />
+                <stop offset="100%" stopColor="#C8C8D2" />
               </linearGradient>
 
               {/* Wing gradient */}
               <linearGradient id="wingGradient" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#F7F7F9" />
-                <stop offset="50%" stopColor="#E7E7EC" />
-                <stop offset="100%" stopColor="#D2D2DC" />
+                <stop offset="0%" stopColor="#E0E0E8" />
+                <stop offset="50%" stopColor="#D0D0DA" />
+                <stop offset="100%" stopColor="#BCBCC8" />
               </linearGradient>
 
               {/* Tail gradient */}
               <linearGradient id="tailGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#F0F0F4" />
-                <stop offset="100%" stopColor="#D7D7E1" />
+                <stop offset="0%" stopColor="#DDDDE5" />
+                <stop offset="100%" stopColor="#C0C0CC" />
               </linearGradient>
 
               {/* Body highlight gradient */}
@@ -109,8 +109,8 @@ export default function AirplaneIndicator({ activeSection }) {
               cy="82"
               rx="320"
               ry="3.5"
-              fill="#C9C9D3"
-              opacity="0.18"
+              fill="#B0B0BC"
+              opacity="0.35"
               filter="url(#softShadow)"
             />
 
@@ -239,6 +239,8 @@ export default function AirplaneIndicator({ activeSection }) {
                   Z
                 "
                 fill="url(#fuselageGradient)"
+                stroke="#B8B8C4"
+                strokeWidth="1"
               />
 
               {/* Upper highlight */}
@@ -285,8 +287,8 @@ export default function AirplaneIndicator({ activeSection }) {
                   C 36 76 20 72 13 66
                   Z
                 "
-                fill="#CBCBD5"
-                opacity="0.38"
+                fill="#B5B5C0"
+                opacity="0.5"
               />
             </g>
 
@@ -301,7 +303,7 @@ export default function AirplaneIndicator({ activeSection }) {
                 C 44 54 49 49 58 44
                 Z
               "
-              fill="#DEDEE6"
+              fill="#C8C8D2"
               opacity="0.65"
             />
 
@@ -318,14 +320,14 @@ export default function AirplaneIndicator({ activeSection }) {
             />
 
             {/* ═══ WINDOWS ═══ */}
-            <g opacity="0.8">
+            <g opacity="1">
               {Array.from({ length: 43 }).map((_, i) => (
                 <circle
                   key={i}
                   cx={68 + i * 14.8}
                   cy={60}
-                  r="1.45"
-                  fill="#BFC0CA"
+                  r="1.6"
+                  fill="#A0A0AE"
                 />
               ))}
             </g>
